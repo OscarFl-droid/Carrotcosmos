@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+  <meta name="theme-color" content="#101742" />
+  <title>Carrot Cosmos</title>
+  <style>
+    :root{--ink:#f7fbff;--navy:#101742;--panel:#172255;--orange:#ff8a24;--gold:#ffd84a;--mint:#69e4c1;--pink:#ff77a9;--blue:#5db6ff;--danger:#ff6464}
+    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    html,body{margin:0;min-height:100%;font-family:ui-rounded,"SF Pro Rounded","Arial Rounded MT Bold",system-ui,sans-serif;background:#090d27;color:var(--ink);overflow-x:hidden}
+    body{display:flex;justify-content:center}
+    button{font:inherit}
+    #app{width:min(100%,920px);min-height:100svh;position:relative;overflow:hidden;background:radial-gradient(circle at 50% 30%,#24347e 0,#101742 46%,#090d27 100%)}
+    .stars,.stars:before,.stars:after{position:absolute;inset:0;content:"";pointer-events:none;background-image:radial-gradient(#fff 1px,transparent 1.4px);background-size:53px 53px;opacity:.45;animation:drift 18s linear infinite}
+    .stars:before{background-size:79px 79px;transform:translate(20px,10px);opacity:.4;animation-duration:26s}
+    .stars:after{background-size:113px 113px;transform:translate(42px,32px);opacity:.25;animation-duration:34s}
+    @keyframes drift{to{background-position:0 180px}}
+    .screen{position:relative;z-index:2;min-height:100svh;padding:16px;display:none}
+    .screen.active{display:flex;flex-direction:column}
+    .topbar{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+    .brand{font-weight:1000;font-size:clamp(20px,5vw,34px);letter-spacing:.5px;text-shadow:0 3px 0 #7d3810}
+    .pills{display:flex;gap:7px;flex-wrap:wrap}
+    .pill{background:rgba(13,20,64,.8);border:2px solid rgba(255,255,255,.25);border-radius:999px;padding:7px 11px;font-weight:900;box-shadow:0 4px 0 rgba(0,0,0,.25)}
+    .hero{flex:1;display:grid;place-items:center;text-align:center;padding:20px 0}
+    .hero-card{width:min(100%,650px);background:rgba(16,23,66,.78);border:3px solid rgba(255,255,255,.2);border-radius:30px;padding:24px;box-shadow:0 16px 0 rgba(0,0,0,.2)}
+    h1{font-size:clamp(38px,10vw,76px);margin:4px 0 8px;line-height:.9;color:#fff;text-shadow:0 5px 0 #883c10}
+    h2{font-size:clamp(26px,7vw,46px);margin:0 0 10px}
+    p{font-size:clamp(17px,4vw,23px);line-height:1.35}
+    .robot-large{font-size:100px;display:block;animation:bob 1.8s ease-in-out infinite}
+    @keyframes bob{50%{transform:translateY(-9px) rotate(2deg)}}
+    .primary,.secondary,.planet-btn,.action{border:0;border-radius:20px;cursor:pointer;font-weight:1000;box-shadow:0 7px 0 rgba(0,0,0,.28);transition:.1s transform,.1s box-shadow;touch-action:manipulation}
+    .primary:active,.secondary:active,.planet-btn:active,.action:active{transform:translateY(5px);box-shadow:0 2px 0 rgba(0,0,0,.28)}
+    .primary{background:linear-gradient(#ffb039,#ff7b1a);color:#321600;padding:17px 26px;font-size:25px;border:3px solid #ffd56f}
+    .secondary{background:#edf5ff;color:#172255;padding:12px 17px;font-size:18px;border:3px solid #a9d4ff}
+    .mission{font-weight:900;color:#fff7bd}
+    #space{flex:1;position:relative;min-height:560px;margin-top:10px;border-radius:28px;border:3px solid rgba(255,255,255,.16);overflow:hidden;background:radial-gradient(circle at center,#263887 0,#101742 60%,#090d27 100%)}
+    .orbit{position:absolute;left:50%;top:50%;border:2px dashed rgba(255,255,255,.12);border-radius:50%;transform:translate(-50%,-50%);pointer-events:none}
+    .sun{position:absolute;left:50%;top:50%;width:92px;height:92px;border-radius:50%;transform:translate(-50%,-50%);display:grid;place-items:center;font-size:55px;background:radial-gradient(circle at 35% 30%,#fff497,#ffd13b 35%,#ff7b1a 75%);box-shadow:0 0 45px #ffd74a}
+    .planet-btn{position:absolute;width:88px;height:88px;border-radius:50%;font-size:44px;border:4px solid rgba(255,255,255,.55);display:grid;place-items:center;color:#111;animation:planetFloat 2.8s ease-in-out infinite}
+    .planet-btn::after{content:"?";position:absolute;right:-6px;top:-9px;width:30px;height:30px;border-radius:50%;background:#fff;color:#18204a;font-size:22px;display:grid;place-items:center;border:3px solid #ffd84a}
+    .planet-btn.done::after{content:"✓";background:#71efbc;border-color:#d8fff2}
+    .planet-btn.locked{filter:grayscale(.8);opacity:.65}
+    .planet-btn.locked::after{content:"🔒";font-size:15px}
+    .planet-btn:nth-child(even){animation-delay:-1.2s}
+    @keyframes planetFloat{50%{transform:translateY(-8px)}}
+    .ship{position:absolute;left:50%;top:50%;font-size:54px;transform:translate(-50%,-50%);filter:drop-shadow(0 7px 3px rgba(0,0,0,.35));transition:left 1s cubic-bezier(.2,.8,.2,1),top 1s cubic-bezier(.2,.8,.2,1),transform .3s;z-index:4;pointer-events:none}
+    .ship.flying{transform:translate(-50%,-50%) rotate(14deg) scale(1.15)}
+    .message{margin-top:10px;background:rgba(16,23,66,.88);border:2px solid rgba(255,255,255,.2);border-radius:18px;padding:12px 15px;font-size:18px;font-weight:850;min-height:54px;display:flex;align-items:center;justify-content:center;text-align:center}
+    .scene{flex:1;display:grid;place-items:center;padding:16px 0}
+    .scene-card{width:min(100%,700px);background:rgba(16,23,66,.86);border:3px solid rgba(255,255,255,.22);border-radius:28px;padding:20px;text-align:center;box-shadow:0 16px 0 rgba(0,0,0,.22)}
+    .planet-view{height:270px;border-radius:24px;display:grid;place-items:center;position:relative;overflow:hidden;border:3px solid rgba(255,255,255,.28);font-size:105px}
+    .planet-view::before{content:"";position:absolute;width:380px;height:160px;border-radius:50% 50% 0 0;bottom:-80px;background:rgba(255,255,255,.18)}
+    .scanline{position:absolute;left:0;right:0;height:8px;background:#7affdf;box-shadow:0 0 18px #7affdf;animation:scan 1.2s ease-in-out infinite alternate}
+    @keyframes scan{from{top:10%}to{top:88%}}
+    .result{font-size:28px;font-weight:1000;margin:14px 0;color:#fff7bd}
+    .actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+    .action{padding:15px 20px;font-size:21px;border:3px solid rgba(255,255,255,.45)}
+    .land{background:#73e6c4;color:#073c32}.leave{background:#dce9ff;color:#172255}
+    .collect-zone{height:330px;position:relative;border-radius:24px;overflow:hidden;background:linear-gradient(#5fc8ff 0 44%,#75d969 45% 67%,#9b6637 68%);border:3px solid rgba(255,255,255,.28)}
+    .hill{position:absolute;width:320px;height:150px;border-radius:50%;background:#50bd55;bottom:68px;opacity:.8}
+    .hill.a{left:-90px}.hill.b{right:-80px;bottom:55px}
+    .collector{position:absolute;left:50%;bottom:48px;transform:translateX(-50%);font-size:68px;transition:left .18s ease}
+    .carrot{position:absolute;font-size:44px;cursor:pointer;border:0;background:transparent;filter:drop-shadow(0 5px 2px rgba(0,0,0,.28));animation:pop .35s ease-out}
+    @keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
+    .carrot:active{transform:scale(.8)}
+    .spark{position:absolute;font-size:26px;pointer-events:none;animation:spark .7s ease-out forwards}
+    @keyframes spark{to{transform:translateY(-55px) scale(1.7);opacity:0}}
+    .progress{height:18px;border-radius:999px;background:#0b123c;border:2px solid rgba(255,255,255,.25);overflow:hidden;margin:10px 0}
+    .progress>div{height:100%;width:0;background:linear-gradient(90deg,#ff8a24,#ffd84a);transition:width .25s}
+    .celebrate{font-size:100px;animation:celebrate .7s ease-in-out infinite alternate}
+    @keyframes celebrate{to{transform:scale(1.15) rotate(5deg)}}
+    .tiny{font-size:14px;opacity:.8}
+    @media(max-width:600px){.screen{padding:10px}.planet-btn{width:72px;height:72px;font-size:36px}.sun{width:72px;height:72px;font-size:44px}.ship{font-size:45px}#space{min-height:520px}.planet-view{height:230px}.collect-zone{height:310px}}
+  </style>
+</head>
+<body>
+  <main id="app">
+    <div class="stars"></div>
+
+    <section id="start" class="screen active">
+      <div class="hero">
+        <div class="hero-card">
+          <span class="robot-large">🤖🚀</span>
+          <h1>CARROT<br>COSMOS</h1>
+          <p>Help <strong>Robo-Roo</strong> explore the planets, find hidden carrots and bring them home!</p>
+          <p class="mission">Tap planets • Scan • Land • Collect • Blast off!</p>
+          <button id="startBtn" class="primary" type="button">START ADVENTURE</button>
+          <p class="tiny">No reading test. Big buttons. Works with touch or mouse.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="map" class="screen">
+      <div class="topbar">
+        <div class="brand">🥕 Carrot Cosmos</div>
+        <div class="pills"><div class="pill">🥕 <span id="carrotCount">0</span>/15</div><div class="pill">⛽ <span id="fuelCount">8</span></div><div class="pill">⭐ <span id="starCount">0</span></div></div>
+      </div>
+      <div id="space" aria-label="Planet map">
+        <div class="orbit" style="width:45%;height:45%"></div><div class="orbit" style="width:72%;height:72%"></div><div class="orbit" style="width:94%;height:94%"></div>
+        <div class="sun">☀️</div><div id="ship" class="ship">🚀</div>
+      </div>
+      <div id="mapMessage" class="message" aria-live="polite">Tap a glowing planet to fly there!</div>
+    </section>
+
+    <section id="scan" class="screen">
+      <div class="topbar"><button id="backMap" class="secondary" type="button">← SPACE MAP</button><div class="pills"><div class="pill">🥕 <span id="scanCarrots">0</span></div><div class="pill">⛽ <span id="scanFuel">0</span></div></div></div>
+      <div class="scene"><div class="scene-card">
+        <h2 id="planetName">Mystery Planet</h2>
+        <div id="planetView" class="planet-view"><div id="planetEmoji">🪐</div><div id="scanLine" class="scanline"></div></div>
+        <div id="scanResult" class="result" aria-live="polite">Scanning for carrots...</div>
+        <div id="scanActions" class="actions" hidden><button id="landBtn" class="action land" type="button">🛬 LAND</button><button id="leaveBtn" class="action leave" type="button">🚀 FLY AWAY</button></div>
+      </div></div>
+    </section>
+
+    <section id="collect" class="screen">
+      <div class="topbar"><div class="brand" id="collectTitle">Carrot Hunt!</div><div class="pills"><div class="pill">FOUND <span id="foundCount">0</span>/<span id="planetTotal">0</span></div></div></div>
+      <div class="scene"><div class="scene-card">
+        <p>Tap every carrot before Robo-Roo blasts off!</p>
+        <div id="collectZone" class="collect-zone"><div class="hill a"></div><div class="hill b"></div><div id="collector" class="collector">🤖</div></div>
+        <div class="progress"><div id="collectProgress"></div></div>
+        <div id="collectMessage" class="message" aria-live="polite">Look carefully!</div>
+        <div class="actions"><button id="blastBtn" class="action land" type="button" hidden>🚀 BLAST OFF!</button></div>
+      </div></div>
+    </section>
+
+    <section id="win" class="screen">
+      <div class="hero"><div class="hero-card"><div class="celebrate">🤖🥕🚀</div><h2>MISSION COMPLETE!</h2><p>You found all 15 space carrots and earned <strong id="finalStars">0 stars</strong>!</p><button id="againBtn" class="primary" type="button">PLAY AGAIN</button></div></div>
+    </section>
+  </main>
+
+<script>
+(() => {
+  const planets = [
+    {name:'Bubblegum Moon', emoji:'🩷', colour:'linear-gradient(145deg,#ff9dc3,#b85cff)', x:20,y:20, carrots:3, fuel:1, message:'Three carrots are bouncing in pink craters!'},
+    {name:'Jungle Planet', emoji:'🌴', colour:'linear-gradient(145deg,#7def78,#168f65)', x:71,y:17, carrots:2, fuel:0, message:'Two carrots are hiding under giant leaves!'},
+    {name:'Ice Pop Planet', emoji:'❄️', colour:'linear-gradient(145deg,#d9fbff,#4aa8ff)', x:80,y:58, carrots:4, fuel:1, message:'Four frozen carrots detected!'},
+    {name:'Volcano Planet', emoji:'🌋', colour:'linear-gradient(145deg,#ffb14e,#b8293b)', x:52,y:78, carrots:3, fuel:0, message:'Three spicy carrots near the lava rocks!'},
+    {name:'Cheese Moon', emoji:'🧀', colour:'linear-gradient(145deg,#fff184,#e29c20)', x:14,y:68, carrots:3, fuel:1, message:'Three carrots are tucked inside cheesy holes!'}
+  ];
+  const state={carrots:0,fuel:8,stars:0,current:null,done:new Set(),found:0};
+  const $=id=>document.getElementById(id);
+  const screens=['start','map','scan','collect','win'];
+  function show(id){screens.forEach(s=>$(s).classList.toggle('active',s===id));}
+  function updateHud(){['carrotCount','scanCarrots'].forEach(id=>$(id).textContent=state.carrots);['fuelCount','scanFuel'].forEach(id=>$(id).textContent=state.fuel);$('starCount').textContent=state.stars;}
+  function speak(text){ if('speechSynthesis' in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.rate=.92;u.pitch=1.18;speechSynthesis.speak(u);} }
+  function buildPlanets(){
+    planets.forEach((p,i)=>{const b=document.createElement('button');b.type='button';b.className='planet-btn';b.dataset.i=i;b.style.left=`calc(${p.x}% - 44px)`;b.style.top=`calc(${p.y}% - 44px)`;b.style.background=p.colour;b.textContent=p.emoji;b.setAttribute('aria-label',p.name);b.addEventListener('click',()=>visit(i,b));$('space').appendChild(b);});
+  }
+  function visit(i,b){
+    if(state.done.has(i)){message('That planet is all clear. Try another one!');return;}
+    if(state.fuel<=0){message('No fuel! Luckily, mission control sent one emergency fuel cell.');state.fuel=1;updateHud();return;}
+    state.current=i;state.fuel--;updateHud();
+    const ship=$('ship');ship.classList.add('flying');ship.style.left=planets[i].x+'%';ship.style.top=planets[i].y+'%';
+    message('Whoooosh! Flying to '+planets[i].name+'!');speak('Whoosh! Flying to '+planets[i].name);
+    setTimeout(()=>{ship.classList.remove('flying');openScan(i)},1050);
+  }
+  function message(t){$('mapMessage').textContent=t;}
+  function openScan(i){const p=planets[i];$('planetName').textContent=p.name;$('planetView').style.background=p.colour;$('planetEmoji').textContent=p.emoji;$('scanLine').hidden=false;$('scanActions').hidden=true;$('scanResult').textContent='Scanning for carrots...';show('scan');setTimeout(()=>{$('scanLine').hidden=true;$('scanResult').textContent='🥕 '+p.message;$('scanActions').hidden=false;speak(p.message)},1450)}
+  function startCollect(){
+    const p=planets[state.current];state.found=0;$('foundCount').textContent=0;$('planetTotal').textContent=p.carrots;$('collectTitle').textContent=p.name;$('collectProgress').style.width='0%';$('blastBtn').hidden=true;$('collectMessage').textContent='Look carefully!';
+    const zone=$('collectZone');zone.querySelectorAll('.carrot,.spark').forEach(n=>n.remove());
+    const spots=[[15,17],[46,30],[72,15],[26,48],[62,52],[82,43]];
+    for(let i=0;i<p.carrots;i++){const c=document.createElement('button');c.type='button';c.className='carrot';c.textContent='🥕';c.style.left=spots[i][0]+'%';c.style.top=spots[i][1]+'%';c.setAttribute('aria-label','Collect carrot');c.addEventListener('click',()=>collectCarrot(c));zone.appendChild(c)}
+    show('collect');speak('Land safely. Tap every carrot you can see!');
+  }
+  function collectCarrot(c){
+    if(c.disabled)return;c.disabled=true;state.found++;state.carrots++;state.stars+=10;$('foundCount').textContent=state.found;$('collectProgress').style.width=(state.found/planets[state.current].carrots*100)+'%';updateHud();
+    const spark=document.createElement('div');spark.className='spark';spark.textContent='⭐';spark.style.left=c.style.left;spark.style.top=c.style.top;c.parentNode.appendChild(spark);c.remove();
+    $('collectMessage').textContent=['Great grab!','Super carrot!','Amazing!','Zoom-tastic!'][state.found%4];
+    if(state.found===planets[state.current].carrots){state.stars+=20;state.fuel+=planets[state.current].fuel;state.done.add(state.current);updateHud();$('collectMessage').textContent=planets[state.current].fuel?'All found! You also discovered bonus fuel!':'All carrots collected!';$('blastBtn').hidden=false;speak('Brilliant! All carrots collected. Blast off!');}
+  }
+  function returnMap(){
+    document.querySelectorAll('.planet-btn').forEach((b,i)=>b.classList.toggle('done',state.done.has(i)));
+    const ship=$('ship');ship.style.left='50%';ship.style.top='50%';show('map');
+    if(state.carrots>=15){setTimeout(()=>{$('finalStars').textContent=state.stars+' stars';show('win');speak('Mission complete! You found every space carrot!')},800)}else{message('Choose the next mystery planet!');}
+  }
+  function reset(){state.carrots=0;state.fuel=8;state.stars=0;state.current=null;state.done.clear();updateHud();document.querySelectorAll('.planet-btn').forEach(b=>b.classList.remove('done'));$('ship').style.left='50%';$('ship').style.top='50%';show('map');message('Tap a glowing planet to fly there!');speak('Welcome, space explorer! Tap a planet to begin.');}
+  $('startBtn').addEventListener('click',reset);$('againBtn').addEventListener('click',reset);$('landBtn').addEventListener('click',startCollect);$('leaveBtn').addEventListener('click',returnMap);$('backMap').addEventListener('click',returnMap);$('blastBtn').addEventListener('click',returnMap);
+  buildPlanets();updateHud();
+})();
+</script>
+</body>
+</html>
